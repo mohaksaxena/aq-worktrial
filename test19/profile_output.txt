@@ -1,0 +1,56 @@
+cProfile output for pipeline.py
+Input: 800,000 records, 50 chunks, 200 devices, 43200-minute range, 30-day window
+Run: python pipeline.py  (uses make_chunks seed=99 from test_pipeline.py)
+======================================================================
+         168434676 function calls in 38.404 seconds
+
+   Ordered by: internal time
+
+   ncalls    tottime  percall  cumtime  percall  filename:lineno(function)
+156820000     15.912    0.000   15.912    0.000  pipeline.py:148(<genexpr>)
+  1603280     13.382    0.000   29.435    0.000  {built-in method builtins.sum}
+  4608886      4.210    0.000    4.210    0.000  pipeline.py:70(_parse_ts)
+        1      2.615    2.615    6.988    6.988  pipeline.py:192(_compute_correlations)
+      200      1.106    0.006   30.698    0.153  pipeline.py:116(_rolling_zscore_anomalies)
+     2129      0.322    0.000    0.362    0.000  {built-in method builtins.sorted}
+       50      0.266    0.005    0.322    0.006  pipeline.py:23(aggregate_chunk)
+        1      0.156    0.156   38.063   38.063  pipeline.py:259(finalize)
+   800200      0.081    0.000    0.081    0.000  pipeline.py:293(<genexpr>)
+   800000      0.063    0.000    0.063    0.000  {built-in method builtins.max}
+   799800      0.061    0.000    0.061    0.000  {built-in method builtins.abs}
+   800000      0.056    0.000    0.056    0.000  {method 'append' of 'list' objects}
+   802905      0.051    0.000    0.051    0.000  {built-in method builtins.len}
+   194680      0.021    0.000    0.021    0.000  pipeline.py:177(<genexpr>)
+   194680      0.020    0.000    0.020    0.000  pipeline.py:178(<genexpr>)
+   194680      0.018    0.000    0.018    0.000  pipeline.py:176(<genexpr>)
+     9800      0.011    0.000    0.011    0.000  {method 'extend' of 'list' objects}
+        1      0.005    0.005   38.404   38.404  pipeline.py:315(run_pipeline)
+       50      0.003    0.000    0.014    0.000  pipeline.py:44(merge_partials)
+      576      0.003    0.000    0.113    0.000  pipeline.py:166(_pearson_correlation)
+     1352      0.003    0.000    0.096    0.000  pipeline.py:96(_compute_percentile)
+     1352      0.000    0.000    0.000    0.000  {built-in method math.ceil}
+        1      0.000    0.000    0.000    0.000  {method 'disable' of '_lsprof.Profiler' objects}
+
+
+Notes:
+  - <genexpr> at line 148 + builtins.sum account for ~29s total. These are
+    the inner window loop inside _rolling_zscore_anomalies: for each of N
+    readings, it slices and sums W values. O(N * W) = O(800000 * 200) = 160M
+    operations. This is the dominant bottleneck.
+
+  - _parse_ts: 4.6M calls. Called once per record in aggregate_chunk (800K
+    calls) and once per record per device-pair lookup inside
+    _compute_correlations (the set-intersection step rebuilds {ts: value}
+    dicts from raw (timestamp_str, value) tuples on every pair). Pre-building
+    these dicts once per device would eliminate the redundant parsing.
+
+  - _compute_correlations: 2.6s tottime for the double loop over D*(D-1)/2
+    pairs. With 200 devices uniformly distributed over a 50x50 grid and
+    radius R=5, only ~576 pairs are actually within range. The O(D^2)
+    enumeration still costs time even when most pairs exit early via the
+    distance check. A spatial grid index would reduce enumeration to O(D*k).
+
+  - _rolling_zscore_anomalies cumtime: 30.7s for 200 calls = 0.15s/device.
+    Each device has ~4000 readings; each reading recomputes sum over up to
+    200 values. The fix is a running window sum/sum-of-squares with periodic
+    recomputation for numerical stability.

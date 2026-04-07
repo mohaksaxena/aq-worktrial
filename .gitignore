@@ -1,0 +1,5 @@
+# Harbor job outputs
+jobs/
+
+# Claude Code local config
+.claude/

@@ -1,0 +1,22 @@
+[task]
+name        = "afterquery/optimize-sensor-pipeline-v18"
+description = "Optimize a Python sensor anomaly-detection pipeline (v18): multiple bottlenecks including O(D²) correlation, O(N·W) rolling z-score. Target ≥5.8× speedup, stdlib only."
+authors     = [{name = "Mohak Saxena"}]
+keywords    = ["python", "performance", "optimization", "algorithms", "spatial-index", "numerical-stability", "sliding-window"]
+category    = "software-engineering"
+tags        = ["python", "profiling", "complexity", "benchmark"]
+
+[agent]
+# Wall-clock limit for the agent to produce solution.py
+timeout = 900  # 15 minutes
+
+[verifier]
+# Wall-clock limit for running test_pipeline.py --target solution.py --bench
+timeout = 300  # 5 minutes
+
+[environment]
+image   = "python:3.11-slim"
+cpus    = 2
+memory  = "2g"
+storage = "1g"
+internet_access = false
