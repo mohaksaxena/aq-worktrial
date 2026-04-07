@@ -1,0 +1,26 @@
+cProfile output for pipeline.py
+Input: 500,000 records, 50 chunks, 1825-day date range, 100 stores, 10 categories
+======================================================================
+         238204 function calls in 6.123 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      100    5.368    0.054    5.555    0.056 /home/claude/pipeline.py:70(_peak_7day)
+       50    0.262    0.005    0.262    0.005 /home/claude/pipeline.py:18(aggregate_chunk)
+       50    0.176    0.004    0.177    0.004 /home/claude/pipeline.py:38(merge_partials)
+   117524    0.128    0.000    0.128    0.000 /home/claude/pipeline.py:62(_to_ordinal)
+        1    0.079    0.079    5.675    5.675 /home/claude/pipeline.py:108(finalize)
+      300    0.055    0.000    0.211    0.001 {built-in method builtins.sorted}
+   108426    0.038    0.000    0.157    0.000 /home/claude/pipeline.py:85(<genexpr>)
+        1    0.009    0.009    6.123    6.123 /home/claude/pipeline.py:162(run_pipeline)
+      100    0.004    0.000    0.004    0.000 {built-in method builtins.sum}
+      200    0.002    0.000    0.003    0.000 {built-in method builtins.max}
+     9951    0.002    0.000    0.002    0.000 {method 'items' of 'dict' objects}
+     1000    0.000    0.000    0.000    0.000 /home/claude/pipeline.py:129(<lambda>)
+      200    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+      200    0.000    0.000    0.000    0.000 {method 'keys' of 'dict' objects}
+      100    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+
+

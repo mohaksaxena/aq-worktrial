@@ -1,0 +1,22 @@
+[task]
+name        = "afterquery/optimize-run-pipeline-v5"
+description = "Optimize a Python sales aggregation pipeline: identify and fix an O(D²) bottleneck in _peak_7day() to achieve a ≥1.67× speedup using stdlib only."
+authors     = [{name = "Mohak Saxena"}]
+keywords    = ["python", "performance", "optimization", "algorithms", "sliding-window"]
+category    = "software-engineering"
+tags        = ["python", "profiling", "complexity", "benchmark"]
+
+[agent]
+# Wall-clock limit for the agent to produce solution.py
+timeout = 600  # 10 minutes
+
+[verifier]
+# Wall-clock limit for running test_pipeline.py --target solution.py --bench
+timeout = 120  # 2 minutes
+
+[environment]
+image   = "python:3.11-slim"
+cpus    = 2
+memory  = "2g"
+storage = "1g"
+internet_access = false
